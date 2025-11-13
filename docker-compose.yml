@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  jobtracker-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jobtracker-backend
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=8081
+    volumes:
+      # Optional: Mount application properties for external configuration
+      # - ./src/main/resources/application.properties:/app/config/application.properties
+      # Optional: Persist H2 database (if using file-based H2 instead of in-memory)
+      # - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/api/getJobs?email=healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 40s
+
